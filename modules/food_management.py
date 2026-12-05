@@ -205,3 +205,73 @@ def save_food_data(foods, file_path="data/food_batches.csv"):
                     "donation_approved": food["donation_approved"],
                 }
             )
+def register_food(food, file_path="data/food_batches.csv"):
+    """Validates a new food donation, rejects duplicate IDs, and saves all records."""
+    # Step 1: Validate the incoming donation before touching the CSV
+    validate_food(food)
+
+    # Step 2: Load existing records so we never lose previous donations
+    existing_foods = load_food_data(file_path)
+    new_id = str(food["food_id"]).strip()
+
+    # Step 3: Linear search to verify food_id is unique
+    for item in existing_foods:
+        if item["food_id"] == new_id:
+            raise ValueError(f"Food ID '{new_id}' already exists. Food ID must be unique.")
+
+    # Step 4: Create a clean record, append to list, and save everything back
+    new_record = {
+        "food_id": new_id,
+        "food_name": str(food["food_name"]).strip(),
+        "category": str(food["category"]).strip(),
+        "total_quantity": parse_quantity(food["total_quantity"], "total_quantity"),
+        "remaining_quantity": parse_quantity(
+            food["remaining_quantity"], "remaining_quantity"
+        ),
+        "safe_until": str(food["safe_until"]).strip(),
+        "location": str(food["location"]).strip(),
+        "donation_approved": food["donation_approved"],
+    }
+
+    existing_foods.append(new_record)
+    save_food_data(existing_foods, file_path)
+    return new_record
+
+
+def update_food_quantity(food_id, quantity_to_subtract, file_path="data/food_batches.csv"):
+    """Finds a food batch by ID, deducts allocated stock safely, and saves updates."""
+    if food_id is None or str(food_id).strip() == "":
+        raise ValueError("food_id cannot be empty.")
+
+    qty_sub = parse_quantity(quantity_to_subtract, "quantity_to_subtract")
+    if qty_sub <= 0:
+        raise ValueError("quantity_to_subtract must be a positive number greater than 0.")
+
+    foods = load_food_data(file_path)
+    target_id = str(food_id).strip()
+    updated_food = None
+
+    # Linear search through the list to locate the matching food batch
+    for food in foods:
+        if food["food_id"] == target_id:
+            new_remaining = round(food["remaining_quantity"] - qty_sub, 6)
+
+            # Guard check: remaining quantity can never go negative
+            if new_remaining < 0:
+                raise ValueError(
+                    f"Cannot subtract {qty_sub} from '{target_id}'. "
+                    f"Only {food['remaining_quantity']} remaining."
+                )
+
+            if new_remaining == int(new_remaining):
+                new_remaining = int(new_remaining)
+
+            food["remaining_quantity"] = new_remaining
+            updated_food = food
+            break  # Stop searching as soon as we find and update the matching ID
+
+    if updated_food is None:
+        raise ValueError(f"Food ID '{target_id}' not found.")
+
+    save_food_data(foods, file_path)
+    return updated_food
