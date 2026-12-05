@@ -91,3 +91,69 @@ def calculate_distance_score(ngo):
 
     return max(0, 100 - DISTANCE_PENALTY_PER_KM * distance_km)
 
+def calculate_priority(ngo):
+    """
+    Calculates the weighted final priority score for a single NGO,
+    rounded to two decimal places.
+    """
+    _check_ngo_dict(ngo)
+
+    if "urgency" not in ngo:
+        raise ValueError("Missing required field: urgency")
+
+    urgency_score = parse_number(ngo["urgency"], "urgency")
+    if urgency_score < 0 or urgency_score > 100:
+        raise ValueError(f"urgency ({urgency_score}) must be between 0 and 100.")
+
+    demand_score = calculate_demand_score(ngo)
+    distance_score = calculate_distance_score(ngo)
+
+    priority_score = (
+        URGENCY_WEIGHT * urgency_score
+        + DEMAND_WEIGHT * demand_score
+        + DISTANCE_WEIGHT * distance_score
+    )
+
+    return round(priority_score, 2)
+
+
+def get_sort_key(ngo_record):
+    """
+    Returns a tuple sort key for ranking NGOs:
+    - Negative priority_score sorts highest priority first (descending)
+    - Positive ngo_id breaks ties alphabetically/ascending
+    """
+    return (-ngo_record["priority_score"], ngo_record["ngo_id"])
+
+
+def rank_ngos(ngos):
+    """
+    Calculates priority scores for all NGOs and returns a new list sorted by:
+    1. Descending priority_score
+    2. Ascending ngo_id (tie-breaker)
+
+    Does not modify the original list or any input NGO dictionary.
+    """
+    if type(ngos) is not list:
+        raise ValueError("ngos must be a list of NGO dictionaries.")
+
+    if len(ngos) == 0:
+        return []
+
+    scored_ngos = []
+
+    for ngo in ngos:
+        _check_ngo_dict(ngo)
+
+        if "ngo_id" not in ngo or ngo["ngo_id"] is None or str(ngo["ngo_id"]).strip() == "":
+            raise ValueError("ngo_id cannot be empty.")
+
+        score = calculate_priority(ngo)
+
+        # Copy the dictionary so we never mutate the caller's original NGO record
+        ngo_copy = ngo.copy()
+        ngo_copy["ngo_id"] = str(ngo["ngo_id"]).strip()
+        ngo_copy["priority_score"] = score
+        scored_ngos.append(ngo_copy)
+
+    return sorted(scored_ngos, key=get_sort_key)
