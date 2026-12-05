@@ -300,3 +300,53 @@ def register_ngo(ngo, file_path="data/ngos.csv"):
     existing_ngos.append(new_record)
     save_ngo_data(existing_ngos, file_path)
     return new_record
+
+def update_ngo_after_allocation(ngo_id, quantity_allocated, file_path="data/ngos.csv"):
+    """Finds an NGO by ID, deducts allocated quantity from demand and capacity, and saves updates."""
+    if ngo_id is None or str(ngo_id).strip() == "":
+        raise ValueError("ngo_id cannot be empty.")
+
+    qty_alloc = parse_number(quantity_allocated, "quantity_allocated")
+    if qty_alloc <= 0:
+        raise ValueError("quantity_allocated must be a positive number greater than 0.")
+
+    ngos = load_ngo_data(file_path)
+    target_id = str(ngo_id).strip()
+
+    # Build a dictionary keyed by ngo_id for O(1) lookup
+    ngos_by_id = {}
+    for ngo in ngos:
+        ngos_by_id[ngo["ngo_id"]] = ngo
+
+    if target_id not in ngos_by_id:
+        raise ValueError(f"NGO ID '{target_id}' not found.")
+
+    target_ngo = ngos_by_id[target_id]
+
+    # Guard check 1: Allocation cannot exceed remaining demand
+    if qty_alloc > target_ngo["remaining_demand"]:
+        raise ValueError(
+            f"Cannot allocate {qty_alloc} to '{target_id}'. "
+            f"Only {target_ngo['remaining_demand']} remaining demand."
+        )
+
+    # Guard check 2: Allocation cannot exceed remaining capacity
+    if qty_alloc > target_ngo["remaining_capacity"]:
+        raise ValueError(
+            f"Cannot allocate {qty_alloc} to '{target_id}'. "
+            f"Only {target_ngo['remaining_capacity']} remaining capacity."
+        )
+
+    new_demand = round(target_ngo["remaining_demand"] - qty_alloc, 6)
+    if new_demand == int(new_demand):
+        new_demand = int(new_demand)
+
+    new_capacity = round(target_ngo["remaining_capacity"] - qty_alloc, 6)
+    if new_capacity == int(new_capacity):
+        new_capacity = int(new_capacity)
+
+    target_ngo["remaining_demand"] = new_demand
+    target_ngo["remaining_capacity"] = new_capacity
+
+    save_ngo_data(ngos, file_path)
+    return target_ngo
