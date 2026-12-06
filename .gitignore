@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.DS_Store
+
+# Runtime CSV data written by the CLI and the web console (regenerate with: python3 web/demo_data.py)
+data/
