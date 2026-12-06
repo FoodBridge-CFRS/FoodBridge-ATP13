@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" data-radius="soft" data-buttons="solid">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>FoodBridge: surplus campus food to nearby NGOs</title>
+  <meta name="description" content="Log leftover cafeteria food and match each batch to NGOs that can collect it before its safe-until time.">
+  <meta name="theme-color" content="#f3f1ec">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Design deal (tasteskill): palette linen-harbour (blue accent keeps red free for "expiring"),
+       type host (Host Grotesk + JetBrains Mono), radius soft, buttons solid, mark ring. -->
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="top">
+    <div class="wrap top__row">
+      <a class="brand" href="#" data-home aria-label="FoodBridge home">
+        <span class="mark" aria-hidden="true"></span>
+        <span class="brand__name">FoodBridge</span>
+      </a>
+
+      <div class="roles" role="group" aria-label="I am working as">
+        <button type="button" class="roles__btn" data-role="kitchen" aria-pressed="true">Kitchen</button>
+        <button type="button" class="roles__btn" data-role="coordinator" aria-pressed="false">Coordinator</button>
+      </div>
+
+      <p class="clock" aria-live="off"><span class="clock__dot" aria-hidden="true"></span><span data-clock>—</span></p>
+    </div>
+  </header>
+
+  <main id="main" class="wrap" tabindex="-1">
+    <!-- Coordinator sub-navigation -->
+    <nav class="tabs" aria-label="Coordinator views" data-coordinator-only hidden>
+      <div role="tablist">
+        <button type="button" role="tab" class="tab" id="tab-dispatch" aria-controls="view-dispatch" aria-selected="true" data-view="dispatch">Dispatch <span class="tab__count" data-count="dispatch"></span></button>
+        <button type="button" role="tab" class="tab" id="tab-ngos" aria-controls="view-ngos" aria-selected="false" data-view="ngos" tabindex="-1">NGOs <span class="tab__count" data-count="ngos"></span></button>
+        <button type="button" role="tab" class="tab" id="tab-history" aria-controls="view-history" aria-selected="false" data-view="history" tabindex="-1">History</button>
+      </div>
+    </nav>
+
+    <section id="view-kitchen" class="view" aria-labelledby="kitchen-title"></section>
+    <section id="view-dispatch" class="view" role="tabpanel" aria-labelledby="tab-dispatch" hidden></section>
+    <section id="view-ngos" class="view" role="tabpanel" aria-labelledby="tab-ngos" hidden></section>
+    <section id="view-history" class="view" role="tabpanel" aria-labelledby="tab-history" hidden></section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot__row">
+      <p>FoodBridge · campus food to NGOs before it spoils.</p>
+      <p class="foot__demo">Demo data, timed from when the server started. <button type="button" class="link" data-reset>Reset demo data</button></p>
+    </div>
+  </footer>
+
+  <div class="toast" role="status" aria-live="polite" data-toast hidden></div>
+  <div class="tip" role="tooltip" data-tooltip hidden></div>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>
