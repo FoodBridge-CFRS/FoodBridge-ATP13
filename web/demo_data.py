@@ -10,6 +10,7 @@ Usage (from the repository root):
     python3 web/demo_data.py          # overwrite data/ with fresh demo data
 """
 
+import csv
 import os
 import sys
 from datetime import datetime, timedelta
@@ -101,15 +102,24 @@ def _fresh_ngos():
     return ngos
 
 
+def save_kitchens(names, path):
+    """Writes the kitchen list to a one-column CSV."""
+    with open(path, "w", newline="", encoding="utf-8") as fh:
+        writer = csv.writer(fh)
+        writer.writerow(["kitchen_name"])
+        writer.writerows([name] for name in sorted(names, key=str.lower))
+
+
 def seed(data_dir=None, now=None):
-    """Writes food_batches.csv, ngos.csv and allocations.csv into data_dir."""
+    """Writes food_batches.csv, ngos.csv, allocations.csv and kitchens.csv into data_dir."""
     data_dir = data_dir or os.path.join(ROOT, "data")
     os.makedirs(data_dir, exist_ok=True)
     food_file = os.path.join(data_dir, "food_batches.csv")
     ngo_file = os.path.join(data_dir, "ngos.csv")
     alloc_file = os.path.join(data_dir, "allocations.csv")
+    kitchen_file = os.path.join(data_dir, "kitchens.csv")
 
-    for path in (food_file, ngo_file, alloc_file):
+    for path in (food_file, ngo_file, alloc_file, kitchen_file):
         if os.path.exists(path):
             os.remove(path)
 
@@ -169,7 +179,13 @@ def seed(data_dir=None, now=None):
             }
         )
     save_food_data(foods, food_file)
-    return {"food_file": food_file, "ngo_file": ngo_file, "allocation_file": alloc_file}
+    save_kitchens(KITCHENS, kitchen_file)
+    return {
+        "food_file": food_file,
+        "ngo_file": ngo_file,
+        "allocation_file": alloc_file,
+        "kitchen_file": kitchen_file,
+    }
 
 
 if __name__ == "__main__":
