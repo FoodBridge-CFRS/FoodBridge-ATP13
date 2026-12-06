@@ -1,0 +1,19 @@
+food_id,food_name,category,total_quantity,remaining_quantity,safe_until,location,donation_approved
+F001,Veg pulao,vegetarian,70,0,2026-12-04 17:40,North Mess,True
+F002,Rajma chawal,vegetarian,90,0,2026-12-04 18:10,Central Cafeteria,True
+F003,Bread loaves,bakery,40,0,2026-12-05 06:30,Faculty Club,True
+F004,Chole and puri,vegetarian,110,0,2026-12-05 17:30,Central Cafeteria,True
+F005,Egg curry,non-vegetarian,40,0,2026-12-05 17:00,Hostel 4 Kitchen,True
+F006,Banana and papaya,fruit,30,0,2026-12-05 22:15,Faculty Club,True
+F007,Lemon rice,vegan,420,70,2026-12-06 00:05,North Mess,True
+F008,Idli and chutney,vegan,55,0,2026-12-06 10:20,North Mess,True
+F009,Masala dosa,vegetarian,35,0,2026-12-06 10:20,Hostel 4 Kitchen,True
+F101,Veg biryani,vegetarian,45,45,2026-12-06 12:10,Central Cafeteria,True
+F102,Chicken curry,non-vegetarian,30,30,2026-12-06 12:55,Hostel 4 Kitchen,True
+F103,Dal tadka and rice,vegetarian,60,60,2026-12-06 13:30,North Mess,True
+F104,Cut fruit bowls,fruit,25,25,2026-12-06 14:20,Faculty Club,True
+F105,Curd rice,dairy,35,35,2026-12-06 15:20,Central Cafeteria,False
+F106,Chapatis,bakery,80,80,2026-12-06 16:20,North Mess,True
+F107,Sambar,vegan,40,40,2026-12-06 17:20,Hostel 4 Kitchen,True
+F108,Paneer butter masala,vegetarian,20,20,2026-12-06 10:40,Faculty Club,True
+F109,Aloo and puri,vegetarian,35,35,2026-12-06 17:36,Faculty Club,True
