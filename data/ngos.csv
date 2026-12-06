@@ -1,0 +1,8 @@
+ngo_id,ngo_name,accepted_categories,required_quantity,remaining_demand,capacity,remaining_capacity,urgency,distance_km,travel_minutes,available
+N001,Hope Street Kitchen,vegetarian;vegan;non-vegetarian;bakery,120,65,150,95,85,2.4,14,True
+N002,Little Sparrows Children's Home,vegetarian;fruit;dairy;bakery,60,25,80,45,90,4.1,22,True
+N003,Sahaya Elder Care,vegetarian;vegan;dairy;fruit,40,40,50,50,70,1.2,8,True
+N004,Greenfield Community Pantry,vegetarian;vegan;bakery;fruit;dairy;non-vegetarian,200,200,180,180,55,6.5,35,True
+N005,Lakeside Night Shelter,vegetarian;non-vegetarian;bakery,90,90,100,100,80,8.3,42,True
+N006,Mitra Women's Hostel,vegetarian;vegan;fruit,50,50,60,60,65,3,18,False
+N007,Railway Colony Meal Circle,vegetarian;vegan;non-vegetarian,150,150,120,120,75,11,55,True
