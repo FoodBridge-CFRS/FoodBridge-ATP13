@@ -10,6 +10,7 @@ exist yet, demo data is generated on start (see web/demo_data.py).
 """
 
 import argparse
+import csv
 import json
 import mimetypes
 import os
@@ -64,6 +65,7 @@ DATA_DIR = os.path.join(ROOT, "data")
 FOOD_FILE = os.path.join(DATA_DIR, "food_batches.csv")
 NGO_FILE = os.path.join(DATA_DIR, "ngos.csv")
 ALLOCATION_FILE = os.path.join(DATA_DIR, "allocations.csv")
+KITCHEN_FILE = os.path.join(DATA_DIR, "kitchens.csv")
 
 # One writer at a time: the CSV modules rewrite whole files.
 LOCK = threading.Lock()
@@ -198,7 +200,7 @@ def build_state():
             "ngos_total": len(ngos),
         },
         "weights": {"urgency": URGENCY_WEIGHT, "demand": DEMAND_WEIGHT, "distance": DISTANCE_WEIGHT},
-        "kitchens": sorted({f["location"] for f in foods} | set(demo_data.KITCHENS)),
+        "kitchens": load_kitchens(foods),
         "categories": list(demo_data.CATEGORIES),
     }
 
@@ -334,6 +336,34 @@ def create_ngo(body):
     return register_ngo(record, NGO_FILE)
 
 
+def load_kitchens(foods=None):
+    """Kitchens saved in kitchens.csv plus any kitchen named on a food batch.
+
+    Data folders made before kitchens.csv existed fall back to the demo kitchens.
+    """
+    if os.path.exists(KITCHEN_FILE):
+        with open(KITCHEN_FILE, newline="", encoding="utf-8") as fh:
+            saved = {row["kitchen_name"].strip() for row in csv.DictReader(fh) if row.get("kitchen_name", "").strip()}
+    else:
+        saved = set(demo_data.KITCHENS)
+    if foods is None:
+        foods = load_food_data(FOOD_FILE)
+    return sorted(saved | {f["location"] for f in foods}, key=str.lower)
+
+
+def create_kitchen(body):
+    name = " ".join(str(body.get("kitchen_name", "")).split())
+    if not name:
+        raise ApiError("Kitchen name cannot be empty.")
+    if len(name) > 60:
+        raise ApiError("Kitchen name must be 60 characters or fewer.")
+    kitchens = load_kitchens()
+    if name.lower() in {k.lower() for k in kitchens}:
+        raise ApiError(f"{name} is already on the list.", HTTPStatus.CONFLICT)
+    demo_data.save_kitchens(kitchens + [name], KITCHEN_FILE)
+    return {"kitchen_name": name}
+
+
 def set_ngo_availability(ngo_id, available):
     ngos = load_ngo_data(NGO_FILE)
     for ngo in ngos:
@@ -351,6 +381,7 @@ ROUTES = (
     ("POST", r"/api/foods/(\w+)/dispatch", lambda m, b: dispatch(m.group(1))),
     ("POST", r"/api/foods/(\w+)/approval", lambda m, b: set_food_approval(m.group(1), b.get("approved"))),
     ("POST", r"/api/ngos", lambda m, b: create_ngo(b)),
+    ("POST", r"/api/kitchens", lambda m, b: create_kitchen(b)),
     ("POST", r"/api/ngos/(\w+)/availability", lambda m, b: set_ngo_availability(m.group(1), b.get("available"))),
     ("POST", r"/api/demo/reset", lambda m, b: demo_data.seed(DATA_DIR) and {"ok": True}),
 )

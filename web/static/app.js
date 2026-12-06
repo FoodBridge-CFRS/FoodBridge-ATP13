@@ -100,6 +100,7 @@ async function load() {
 
 function renderAll() {
   renderClock();
+  renderKitchenSelect();
   renderKitchenList();
   renderDispatch();
   renderNgos();
@@ -149,6 +150,23 @@ function buildKitchen() {
         <h1 id="kitchen-title">Log leftover food</h1>
         <p class="lead">Log what is left as soon as service ends. The coordinator matches each batch to a nearby NGO that can collect it before its safe-until time.</p>
       </div>
+      <button type="button" class="btn btn--secondary" data-kitchen-toggle aria-expanded="false" aria-controls="kitchen-form-card">Add a kitchen</button>
+    </div>
+    <div class="card" id="kitchen-form-card" style="margin-bottom:24px" hidden>
+      <form class="form" data-kitchen-form novalidate>
+        <div class="card__head" style="margin:0"><h2>New kitchen</h2></div>
+        <div class="field">
+          <label for="k-name">Name</label>
+          <input class="input" id="k-name" name="kitchen_name" autocomplete="off" maxlength="60" placeholder="South Campus Canteen" aria-describedby="k-name-hint k-name-err">
+          <p class="field__hint" id="k-name-hint">The cafeteria, mess or hostel kitchen as staff call it.</p>
+          <p class="field__error" id="k-name-err"></p>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn--primary" type="submit">Add kitchen</button>
+          <button class="btn btn--secondary" type="button" data-kitchen-cancel>Cancel</button>
+        </div>
+        <p class="form__status" role="status" data-kitchen-status></p>
+      </form>
     </div>
     <div class="grid">
       <div class="span-5 card">
@@ -204,11 +222,52 @@ function buildKitchen() {
     </div>`;
 
   const select = $("#f-kitchen");
-  select.innerHTML = state.data.kitchens.map((k) => `<option${k === state.kitchen ? " selected" : ""}>${esc(k)}</option>`).join("");
+  renderKitchenSelect();
   select.addEventListener("change", () => {
     state.kitchen = select.value;
     localStorage.setItem("fb.kitchen", state.kitchen);
     renderKitchenList();
+  });
+
+  const toggle = $("[data-kitchen-toggle]");
+  const card = $("#kitchen-form-card");
+  const setOpen = (open) => {
+    card.hidden = !open;
+    toggle.setAttribute("aria-expanded", String(open));
+    if (open) $("#k-name").focus();
+  };
+  toggle.addEventListener("click", () => setOpen(card.hidden));
+  $("[data-kitchen-cancel]").addEventListener("click", () => setOpen(false));
+
+  $("[data-kitchen-form]").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const status = $("[data-kitchen-status]");
+    const name = form.kitchen_name.value.trim().replace(/\s+/g, " ");
+    let nameMsg = "";
+    if (!name) nameMsg = "Write the kitchen's name.";
+    else if (state.data.kitchens.some((k) => k.toLowerCase() === name.toLowerCase())) nameMsg = `${name} is already on the list.`;
+    setError(form.kitchen_name, $("#k-name-err"), nameMsg);
+    if (nameMsg) {
+      status.dataset.tone = "bad";
+      status.textContent = "Some fields need fixing.";
+      form.kitchen_name.focus();
+      return;
+    }
+    try {
+      const saved = await api("/api/kitchens", { kitchen_name: name });
+      status.dataset.tone = "good";
+      status.textContent = "";
+      form.reset();
+      setOpen(false);
+      state.kitchen = saved.kitchen_name;
+      localStorage.setItem("fb.kitchen", state.kitchen);
+      toast(`Added ${saved.kitchen_name}. You're logging food for it now.`);
+      await load();
+    } catch (err) {
+      status.dataset.tone = "bad";
+      status.textContent = `Not added: ${err.message}`;
+    }
   });
 
   view.addEventListener("click", (e) => {
@@ -220,6 +279,12 @@ function buildKitchen() {
   });
 
   $("[data-food-form]").addEventListener("submit", submitFood);
+}
+
+function renderKitchenSelect() {
+  const select = $("#f-kitchen");
+  if (!select) return;
+  select.innerHTML = state.data.kitchens.map((k) => `<option${k === state.kitchen ? " selected" : ""}>${esc(k)}</option>`).join("");
 }
 
 function setError(input, errEl, message) {
