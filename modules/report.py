@@ -1,8 +1,8 @@
 import csv
-import os
+import os # we were not knowing what is import OS so we understood it from ai
 from datetime import datetime, timedelta
 
-from modules.eligibility import get_accepted_category_set, parse_datetime_value
+from modules.eligibility import get_accepted_category_set, parse_datetime_value # importing these functions from eligibility module
 from modules.ngo_management import parse_number
 
 # Tuple used for headers because CSV columns are fixed and must never change
@@ -18,7 +18,6 @@ ALLOCATION_HEADERS = (
 
 
 def _clean_number(value):
-    """Rounds floating-point drift and converts whole floats cleanly to int."""
     rounded = round(value, 6)
     if rounded == int(rounded):
         return int(rounded)
@@ -26,7 +25,7 @@ def _clean_number(value):
 
 
 def load_allocation_data(file_path="data/allocations.csv"):
-    """Loads all saved allocation records from CSV into a list of dictionaries."""
+    """loads all the saved allocation data from csv files in the dictionary form."""
     if not os.path.exists(file_path) or os.path.getsize(file_path) == 0:
         return []
 
@@ -98,7 +97,7 @@ def load_allocation_data(file_path="data/allocations.csv"):
 
 
 def generate_allocation_id(existing_ids):
-    """Generates the next unique allocation ID (e.g., A001, A002) using O(1) set checks."""
+    """Generates the next unique allocation ID"""
     counter = len(existing_ids) + 1
     while True:
         candidate = f"A{counter:03d}"
@@ -112,11 +111,7 @@ def save_allocation_results(
     file_path="data/allocations.csv",
     allocation_time=None,
 ):
-    """
-    Appends new allocation records to data/allocations.csv without deleting old records.
-    Generates a unique allocation_id and timestamp for each new record and rejects duplicates.
-    Returns the list of newly saved allocation records.
-    """
+    
     if type(allocations) is not list:
         raise ValueError("allocations must be a list of dictionaries.")
 
@@ -223,7 +218,7 @@ def save_allocation_results(
 
 
 def get_unallocated_reasons(food, ngos, eligible_ngos, remaining_food, current_datetime=None):
-    """Identifies clear, factual reasons why food remained unallocated."""
+    """Identifies reasons why food remained unallocated."""
     reasons = []
 
     if remaining_food <= 0:
@@ -294,7 +289,7 @@ def get_unallocated_reasons(food, ngos, eligible_ngos, remaining_food, current_d
 
 
 def display_unallocated_food(food, remaining_food, reasons=None):
-    """Displays details and reasons when surplus food remains unallocated."""
+    """Displays details when surplus food remains unallocated."""
     print("\n--- Unallocated Food Summary ---")
     print(
         f"Food Batch: {food['food_id']} - {food['food_name']} "
@@ -321,22 +316,19 @@ def display_allocation_results(food, allocation_result, ngos=None, reasons=None)
     allocations = allocation_result["allocations"]
     remaining_food = allocation_result["remaining_food"]
 
-    print("\n============================================================")
     print("                 FOODBRIDGE ALLOCATION REPORT               ")
-    print("============================================================")
     print(f"Food ID         : {food['food_id']}")
     print(f"Food Name       : {food['food_name']}")
     print(f"Category        : {food['category']}")
     print(f"Location        : {food['location']}")
     print(f"Safe Until      : {food['safe_until']}")
     print(f"Initial Qty     : {food['remaining_quantity']} (Total Batch: {food['total_quantity']})")
-    print("------------------------------------------------------------")
-
+    
     if len(allocations) == 0:
         print("No allocations were made for this food batch.")
     else:
         print(
-            f"{'Alloc ID':<10} {'NGO ID':<8} {'NGO Name':<22} "
+            f"{'Alloc ID':<10} {'NGO ID':<8} {'NGO Name':<22} " # used f string learnt in dictionary notebook
             f"{'Qty':<8} {'Priority':<10} {'Status':<10}"
         )
         print("-" * 72)
