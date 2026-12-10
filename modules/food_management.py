@@ -16,7 +16,7 @@ CSV_HEADERS = (
 
 
 def parse_bool(value):
-    """Converts a CSV text value ('True'/'False') or bool into a strict Boolean."""
+    
     if type(value) is bool:
         return value
 
@@ -31,7 +31,7 @@ def parse_bool(value):
 
 
 def parse_quantity(value, field_name):
-    """Converts a quantity into an int (if whole) or float, rejecting invalid inputs."""
+    
     if type(value) is bool or value is None:
         raise ValueError(f"{field_name} must be a valid number.")
 
@@ -49,7 +49,7 @@ def parse_quantity(value, field_name):
 
 
 def validate_food(food):
-    """Validates a single food batch dictionary against all FoodBridge rules."""
+    
     # Check 1: Must be a dictionary with all 8 required keys
     if type(food) is not dict:
         raise ValueError("Food record must be a dictionary.")
@@ -101,7 +101,7 @@ def validate_food(food):
 
 
 def load_food_data(file_path="data/food_batches.csv"):
-    """Loads all food batch records from CSV into a list of dictionaries."""
+    
     # Edge case: missing or completely empty file
     if not os.path.exists(file_path) or os.path.getsize(file_path) == 0:
         return []
@@ -170,7 +170,7 @@ def load_food_data(file_path="data/food_batches.csv"):
 
 
 def save_food_data(foods, file_path="data/food_batches.csv"):
-    """Validates all records, checks for duplicate IDs using a set, and writes to CSV."""
+    
     seen_ids = set()  # O(1) lookup per ID -> O(n) total duplicate check
 
     # Pass 1: Validate every record BEFORE opening or overwriting the file
@@ -206,7 +206,7 @@ def save_food_data(foods, file_path="data/food_batches.csv"):
                 }
             )
 def register_food(food, file_path="data/food_batches.csv"):
-    """Validates a new food donation, rejects duplicate IDs, and saves all records."""
+
     # Step 1: Validate the incoming donation before touching the CSV
     validate_food(food)
 
@@ -239,7 +239,7 @@ def register_food(food, file_path="data/food_batches.csv"):
 
 
 def update_food_quantity(food_id, quantity_to_subtract, file_path="data/food_batches.csv"):
-    """Finds a food batch by ID, deducts allocated stock safely, and saves updates."""
+    
     if food_id is None or str(food_id).strip() == "":
         raise ValueError("food_id cannot be empty.")
 
